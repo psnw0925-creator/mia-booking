@@ -24,7 +24,7 @@ window.MIA_CONFIG = {
   TIMEZONE: "Asia/Taipei",
   FORCE_DEMO: false,
   TRACKING: true,
-  VERSION: "5.5.0-beta.2"
+  VERSION: "5.6.0-beta.1"
 };
 window.MIA_PART = 'front';
 window.MIA_SPLIT = true;
@@ -706,6 +706,7 @@ body.front .g-pts li { display: flex; gap: 10px; align-items: center; }
 body.front .g-pts .i { width: 18px; height: 18px; color: var(--ink-3); }
 body.front .gate.blocked h2 { color: var(--danger-ink); }
 body.front .gate.blocked p { color: var(--ink-2); margin: 12px 0 22px; line-height: 1.85; }
+body.front .gate.blocked.brand h2 { color: var(--ink); margin-bottom: 20px; }
 
 /* =====================================================================
    BOOKING FLOW
@@ -2473,7 +2474,7 @@ const ERR_MSG = {
   FILE_EXPIRED: '檔案下載期限已過，需要的話請留言給 Mia',
   AUTH_REQUIRED: '請先以 LINE 登入', AUTH_EXPIRED: '登入已過期，請重新登入', AUTH_INVALID: '登入狀態無效，請重新登入', FORBIDDEN: '沒有管理權限',
   BAD_REQUEST: '資料格式不正確', NOT_FOUND: '找不到這筆資料', SLOT_TAKEN: '此時段剛被預約，請選擇其他時段', SLOT_INVALID: '此時段目前無法預約，請重新選擇',
-  PLAN_DISABLED: '此方案目前未開放預約', PLAN_IN_USE: '此方案已有預約紀錄，無法刪除，可改為下架', CUSTOMER_BLOCKED: '已累積兩次未出席，暫不受理預約',
+  PLAN_DISABLED: '此方案目前未開放預約', PLAN_IN_USE: '此方案已有預約紀錄，無法刪除，可改為下架', CUSTOMER_BLOCKED: '已累積兩次未出席，暫不受理預約', BRAND_BLOCKED: '這個帳號目前無法線上預約。', BLOCK_KEY: '金鑰不正確',
   RESCHEDULE_LIMIT: '此預約已改期過，無法再次改期', RESCHEDULE_TOO_LATE: '已超過可改期期限', INVALID_STATE: '目前狀態無法進行此操作',
   LINE_ERROR: 'LINE 連線失敗', SETUP_PASSWORD_INVALID: '設定密碼不正確', SETUP_DISABLED: '目前未開放註冊管理員', LOCK_TIMEOUT: '系統忙碌中，請稍後再試', INTERNAL: '系統發生錯誤',
   QUIZ_DISABLED: '「尋找你的星球」目前未開放', QUIZ_INVALID: '作答資料不完整，請重新作答', QUIZ_NOT_FOUND: '找不到這份測驗', EVENT_NOT_FOUND: '找不到這個活動', ENTRY_NOT_FOUND: '找不到這個入口', EVENT_FULL: '這個場次已額滿', EVENT_CLOSED: '這個場次目前無法報名', EVENT_DUP: '你已經報名這個場次了', EVENT_HOLD_EXPIRED: '付款時間已過，名額已釋出，請重新報名', PAY_METHOD_OFF: '這個付款方式目前未開放', PAY_FAILED: '付款沒有完成，可以重新付款', PAY_GATEWAY: '金流尚未設定完成，請稍後再試', EVENT_IN_USE: '已有報名紀錄的活動無法刪除，可改為關閉', SESSION_IN_USE: '已有報名的場次不能刪除，可改為取消場次', EVENT_NO_REFUND: '已超過可取消的期限，如需轉場次請聯繫 Mia', QUIZ_TPL_IN_USE: '這份範本已有作答紀錄，無法刪除，可改為關閉', QUIZ_Q_IN_USE: '這題正在範本中使用，不能刪除，只能停用', SLUG_TAKEN: '這個網址代號已被使用', FAQ_CATEGORY_IN_USE: '此分類仍有問題，請先移動或刪除'
@@ -3659,8 +3660,10 @@ const Front = {
   },
 
   /* ---------- 登入（獨立頁） ---------- */
+  blkCard() { return `<div class="gate card blocked brand">${pl('custom3', 'g-pl', { glow: .5, lite: 1 })}<h2>這個帳號目前無法線上預約。</h2><a class="btn ghost" href="#/">回首頁</a></div>`; },
   gateCard(ret, blocked) {
     const r = this.rules();
+    if (blocked === 'brand') return this.blkCard();
     if (blocked) return `<div class="gate card blocked">${pl('love', 'g-pl', { glow: .6, lite: 1 })}<h2>暫不受理預約</h2><p>依預約規範，已累積 ${r.noShowLimit} 次未出席或遲到超過 ${r.lateMinutes} 分鐘，暫不受理新的預約。如有疑問，請透過官方 LINE 與 Mia 聯繫。</p><a class="btn ghost" href="#/my">查看我的預約</a></div>`;
     return `<div class="gate card">
       <div class="g-vis" aria-hidden="true">${pl('rel', 'g-pl', { glow: .9 })}<span class="g-line"><span class="line-chip">LINE</span></span></div>
@@ -3672,9 +3675,9 @@ const Front = {
   },
   login(root, ret) {
     const u = Session.user();
-    if (u && !u.blocked) return App.go(ret);
+    if (u && !u.blocked && !u.brandBlocked) return App.go(ret);
     this.view('login', 'VIEW_LOGIN');
-    const html = this.shell(`<section class="sec page-top login-pg"><div class="wrap narrow">${this.gateCard(ret, u && u.blocked)}</div></section>`, { cls: 'login-pg' });
+    const html = this.shell(`<section class="sec page-top login-pg"><div class="wrap narrow">${this.gateCard(ret, u && (u.brandBlocked ? 'brand' : u.blocked))}</div></section>`, { cls: 'login-pg' });
     this.mount(root, html, r => { const b = r.querySelector('[data-line]'); if (b) b.addEventListener('click', () => login('front', ret)); });
   },
 
@@ -3909,7 +3912,7 @@ Object.assign(Front, {
     const sync = () => { d.date = o.date; d.time = o.time; App.saveDraft(); };
     sync();
     if (hadTime && !d.time && d.returnTo === 'confirm') toast('原本選的時段已無法預約，請重新選擇時段', 'err');
-    const authed = Session.token() && !(Session.user() || {}).blocked;
+    const authed = Session.token() && !(Session.user() || {}).blocked && !(Session.user() || {}).brandBlocked;
     const back = authed && d.returnTo === 'confirm';
     const next = () => ({ label: back ? '回到確認資料' : authed ? '下一步：確認資料' : '下一步：LINE 登入', short: back ? '回到確認' : '下一步', disabled: !(d.date && d.time), go: () => App.go(authed ? '#/book/confirm' : '#/book/login') });
     const pd = this.pd(p.planId), r = this.rules();
@@ -3924,11 +3927,11 @@ Object.assign(Front, {
   book_login(root) {
     const d = App.draft, p = this.draftPlan(); if (!p) return App.go('#/book/plan'); if (!d.date || !d.time) return App.go('#/book/slot');
     const u = Session.user();
-    if (u && !u.blocked) return App.go('#/book/confirm');
+    if (u && !u.blocked && !u.brandBlocked) return App.go('#/book/confirm');
     App.step = 4; this.view('login-gate', 'VIEW_LOGIN');
     /* the gate card holds the only LINE login button on this step: no header login, no summary / bottom-bar button */
     this.bookPage(root, {
-      step: 'login', title: 'LINE 登入', lead: '瀏覽與選擇都不需要登入；送出預約前，使用 LINE 登入確認身分。', main: this.gateCard('#/book/confirm', u && u.blocked), next: null, noLogin: true, back: '#/book/slot',
+      step: 'login', title: 'LINE 登入', lead: '瀏覽與選擇都不需要登入；送出預約前，使用 LINE 登入確認身分。', main: this.gateCard('#/book/confirm', u && (u.brandBlocked ? 'brand' : u.blocked)), next: null, noLogin: true, back: '#/book/slot',
       bind: r => { const b = r.querySelector('.gate [data-line]'); if (b) b.addEventListener('click', () => login('front', '#/book/confirm')); }
     });
   },
@@ -3936,7 +3939,7 @@ Object.assign(Front, {
   /* ---------- 4 確認資料與須知 ---------- */
   book_confirm(root) {
     const d = App.draft, p = this.draftPlan(); if (!p) return App.go('#/book/plan'); if (!d.date || !d.time) return App.go('#/book/slot');
-    const u = Session.user() || {}; if (u.blocked) return App.go('#/book/login');
+    const u = Session.user() || {}; if (u.blocked || u.brandBlocked) return App.go('#/book/login');
     App.step = 5; this.view('confirm', 'VIEW_CONFIRM');
     const max = +this.rules().topicMax || 200, emax = EXPECT_MAX;
     if (d.name == null) d.name = u.name || ''; if (d.phone == null) d.phone = u.phone || ''; if (d.topic == null) d.topic = ''; if (d.expect == null) d.expect = '';
@@ -4070,7 +4073,7 @@ Object.assign(Front, {
         busy = false;
         Tracker.push('ERROR', { step: 6, meta: { code: er.code } }); errToast(er);
         if (er.code === 'SLOT_TAKEN' || er.code === 'SLOT_INVALID') { d.time = ''; App.saveDraft(); this._slotO = null; return App.go('#/book/slot'); }
-        if (er.code === 'CUSTOMER_BLOCKED') { const u = Session.user(); if (u) { u.blocked = true; Session.setUser(u); } return App.go('#/book/login'); }
+        if (er.code === 'CUSTOMER_BLOCKED' || er.code === 'BRAND_BLOCKED') { const u = Session.user(); if (u) { if (er.code === 'BRAND_BLOCKED') u.brandBlocked = true; else u.blocked = true; Session.setUser(u); } return App.go('#/book/login'); }
         if (er.code === 'PLAN_DISABLED') { App.cfg = null; return App.go('#/book/plan'); }
         document.querySelectorAll('[data-next]').forEach(x => { x.disabled = false; if (x.dataset.l) x.innerHTML = x.dataset.l; });
       }
@@ -4214,12 +4217,12 @@ Object.assign(Front, {
       <div class="my-h"><h1 class="h-page">我的預約</h1><div class="me">${this.avatar(u)}<span>${esc(u.displayName || '')}</span><button class="tlink sm" data-logout>登出</button></div></div>
       ${u.blocked ? `<p class="note bad">${ic('warn')}<span>已累積 ${this.rules().noShowLimit} 次未出席，暫不受理新的預約。</span></p>` : ''}
       <div class="my-g">
-        <aside class="my-side">${this.nextCard(res.next)}${u.blocked ? '' : `<a class="btn pri full new-b" href="#/book">新增預約${arrowIc()}</a>`}</aside>
+        <aside class="my-side">${this.nextCard(res.next)}${u.blocked || u.brandBlocked ? '' : `<a class="btn pri full new-b" href="#/book">新增預約${arrowIc()}</a>`}</aside>
         <div class="my-main">
           <div class="seg my-tabs" role="tablist"><button role="tab" data-tab="upcoming" class="${tab === 'upcoming' ? 'on' : ''}" aria-selected="${tab === 'upcoming'}">即將到來<b>${counts.upcoming || 0}</b></button><button role="tab" data-tab="past" class="${tab === 'past' ? 'on' : ''}" aria-selected="${tab === 'past'}">過去紀錄<b>${counts.past || 0}</b></button>${this.evOn() ? '<button role="tab" data-tab="events">課程</button>' : ''}</div>
           ${filters}
           ${list.length ? `<div class="mlist card">${list.map(row).join('')}</div>${total > 10 ? `<div class="pg-wrap">${pager({ page: res.page || page, pageSize: 10, sizes: false }, total, p => nav({ page: p }))}</div>` : ''}`
-        : `<div class="empty card">${pl('rel', '', { ring: false, glow: .6, lite: 1 })}${tab === 'upcoming' ? '目前還沒有預約紀錄<br>選一顆星球，開始第一次對話吧。' : (year || planId ? '沒有符合條件的紀錄' : '目前還沒有過去的預約紀錄')}${tab === 'upcoming' && !u.blocked ? '<br><a class="btn sm pri" href="#/book" style="margin-top:16px">立即預約</a>' : ''}</div>`}
+        : `<div class="empty card">${pl('rel', '', { ring: false, glow: .6, lite: 1 })}${tab === 'upcoming' ? '目前還沒有預約紀錄<br>選一顆星球，開始第一次對話吧。' : (year || planId ? '沒有符合條件的紀錄' : '目前還沒有過去的預約紀錄')}${tab === 'upcoming' && !u.blocked && !u.brandBlocked ? '<br><a class="btn sm pri" href="#/book" style="margin-top:16px">立即預約</a>' : ''}</div>`}
         </div>
       </div></div></section>`, { cls: 'my' });
     this.mount(root, html, r => {
@@ -4586,6 +4589,47 @@ if (typeof MockBackend !== 'undefined') (() => {   /* 正式網站沒有假資�
   P.a_adminCopyEvent = function (d, ctx) { const o = copy0.call(this, d, ctx), r = this.evEv(o.eventId); if (r) r.clicks = 0; return o; };
 })();
 
+/* ---- mock-v56.js ---- */
+/* ===================== v5.6 展示模式：封鎖名單（與 Code.gs v5.6 相同規則；展示用金鑰 demo-block-key-0000000000000000） ===================== */
+if (typeof MockBackend !== 'undefined') (() => {   /* 正式網站沒有假資料引擎，這段不執行 */
+  const P = MockBackend.prototype, KEY = 'demo-block-key-0000000000000000', MA = '這個帳號目前無法線上預約。', MB = '這個帳號目前無法使用。', SRC = { game: '小遊戲違規', manual: '手動' };
+  P.blkList = function () { if (!this.db.blocklist) this.db.blocklist = []; return this.db.blocklist; };
+  P.blkOf = function (uid) { return uid ? this.blkList().find(r => r.lineUserId === uid && r.status === 'BLOCKED') || null : null; };
+  P.blkOut = function (r) { const c = this.cust(r.lineUserId); return Object.assign(U.clone(r), { name: c ? (c.name || c.displayName || '') : '', displayName: c ? c.displayName || '' : '', phone: c ? c.phone || '' : '', known: !!c, sourceLabel: SRC[r.source] || r.source }); };
+  P.blkGuard = function (ctx, msg) { if (ctx && ctx.uid && this.blkOf(ctx.uid)) fail('BRAND_BLOCKED', msg); };
+  P.blkSet = function (ctx, uid, o) {
+    let cur = this.blkOf(uid); const t = U.iso();
+    if (cur) { if (o.reason) cur.reason = o.reason; if (o.note) cur.note = o.note; cur.updatedAt = t; this.audit(ctx, 'blockUpdate', 'blocklist', uid, {}, cur, o.reason); }
+    else { cur = { blockId: 'BLK-' + U.rid(4).toUpperCase(), lineUserId: uid, status: 'BLOCKED', source: o.source, reason: o.reason, note: o.note || '', blockedAt: t, blockedBy: o.by || '', releasedAt: '', releasedBy: '', releaseNote: '', updatedAt: t }; this.blkList().push(cur); this.audit(ctx, 'blockAdd', 'blocklist', uid, {}, cur, SRC[o.source] + '：' + o.reason); }
+    return cur;
+  };
+  P.blkRelease = function (ctx, row, by, note) { Object.assign(row, { status: 'RELEASED', releasedAt: U.iso(), releasedBy: by || '', releaseNote: note || '', updatedAt: U.iso() }); this.audit(ctx, 'blockRelease', 'blocklist', row.lineUserId, {}, row, note); return row; };
+  const uo0 = P.userOut; P.userOut = function (c) { const o = uo0.call(this, c); o.brandBlocked = !!this.blkOf(c.lineUserId); return o; };
+  [['a_createBooking', MA], ['a_registerEvent', MA], ['a_payEvent', MA]].forEach(([k, m]) => { const f = P[k]; P[k] = function (d, ctx) { this.blkGuard(ctx, m); return f.call(this, d, ctx); }; });
+  const co0 = P.custOut; P.custOut = function (c) { const o = co0.call(this, c), b = this.blkOf(c.lineUserId); o.brandBlocked = !!b; if (b) o.brandBlock = { blockedAt: b.blockedAt, source: b.source, sourceLabel: SRC[b.source] }; return o; };
+  const lb0 = P.a_adminListBookings; P.a_adminListBookings = function (d, ctx) { const x = lb0.call(this, d, ctx); (x.bookings || []).forEach(o => { o.brandBlocked = !!this.blkOf(o.lineUserId); }); return x; };
+  const gb0 = P.a_adminGetBooking; P.a_adminGetBooking = function (d, ctx) { const x = gb0.call(this, d, ctx), b = x.booking && this.blkOf(x.booking.lineUserId); if (b) { x.booking.brandBlocked = true; x.booking.brandBlock = { blockedAt: b.blockedAt, source: b.source, sourceLabel: SRC[b.source] }; } return x; };
+  const ro0 = P.a_adminGetRoster; P.a_adminGetRoster = function (d, ctx) { const x = ro0.call(this, d, ctx); (x.regs || []).concat(x.waitlist || []).forEach(r => { r.brandBlocked = !!this.blkOf(r.lineUserId); }); return x; };
+  P.a_adminGetBlocklist = function () {
+    const rows = this.blkList().map(r => this.blkOut(r)), on = rows.filter(r => r.status === 'BLOCKED').sort((a, b) => b.blockedAt.localeCompare(a.blockedAt)), off = rows.filter(r => r.status === 'RELEASED').sort((a, b) => b.releasedAt.localeCompare(a.releasedAt));
+    return { items: on, released: off, ids: on.map(r => r.lineUserId), keySet: true };
+  };
+  P.a_adminBlockAdd = function (d, ctx) {
+    const uid = String(d.lineUserId || '').trim(); if (!/^U[0-9A-Za-z_-]{4,64}$/.test(uid)) fail('BAD_REQUEST', 'LINE 編號格式不正確（U 開頭）');
+    const reason = String(d.reason || '').trim().slice(0, 100); if (!reason) fail('BAD_REQUEST', '請填寫原因（只有你看得到）');
+    if (this.db.admins.some(a => a.lineUserId === uid)) fail('BAD_REQUEST', '不能封鎖管理員帳號'); if (this.blkOf(uid)) fail('BAD_REQUEST', '這位客人已經在封鎖名單');
+    return { item: this.blkOut(this.blkSet(ctx, uid, { source: 'manual', reason, note: String(d.note || '').slice(0, 200), by: ctx.admin.displayName || 'Mia' })) };
+  };
+  P.a_adminBlockNote = function (d, ctx) { const r = this.blkList().find(x => x.blockId === d.blockId); if (!r) fail('NOT_FOUND'); r.note = String(d.note || '').slice(0, 200); r.updatedAt = U.iso(); this.audit(ctx, 'blockNote', 'blocklist', r.lineUserId, {}, r); return { item: this.blkOut(r) }; };
+  P.a_adminBlockRelease = function (d, ctx) { const r = this.blkList().find(x => x.blockId === d.blockId && x.status === 'BLOCKED'); if (!r) fail('NOT_FOUND'); this.blkRelease(ctx, r, ctx.admin.displayName || 'Mia', String(d.note || '').slice(0, 200)); return { item: this.blkOut(r) }; };
+  P.a_blockSet = function (d, ctx) {
+    if (d.key !== KEY) fail('BLOCK_KEY'); const uid = String(d.lineUserId || ''); if (!/^U[0-9A-Za-z_-]{4,64}$/.test(uid)) fail('BAD_REQUEST', 'LINE 編號格式不正確（U 開頭）');
+    if (d.block === false) { const r = this.blkOf(uid); if (r) this.blkRelease(ctx, r, d.by || '療癒小時光', d.reason || '療癒小時光解除'); return { lineUserId: uid, blocked: false }; }
+    const r = this.blkSet(ctx, uid, { source: 'game', reason: String(d.reason || '小遊戲違規').slice(0, 100), by: d.by || '療癒小時光' }); return { lineUserId: uid, blocked: true, blockedAt: r.blockedAt, source: r.source };
+  };
+  P.a_blockCheck = function (d) { if (d.key !== KEY) fail('BLOCK_KEY'); if (Array.isArray(d.lineUserIds)) { const items = {}; d.lineUserIds.slice(0, 50).forEach(u => { items[u] = !!this.blkOf(u); }); return { items }; } const b = this.blkOf(d.lineUserId); return { lineUserId: d.lineUserId, blocked: !!b, blockedAt: b ? b.blockedAt : '' }; };
+})();
+
 /* ---- front-events.js ---- */
 /* ===================== FRONT 課程與活動（v3：E1–E4） ===================== */
 Object.assign(Front, {
@@ -4716,6 +4760,7 @@ Object.assign(Front, {
       this.mount(root, this.shell(`<section class="sec page-top ev-pg"><div class="wrap narrow">${steps('login')}${sum}${this.gateCard(location.hash)}</div></section>`, { cls: 'events' }), r => { const b = r.querySelector('.gate [data-line]'); if (b) b.addEventListener('click', () => login('front', location.hash)); });
       return;
     }
+    if ((Session.user() || {}).brandBlocked) { this.mount(root, this.shell(`<section class="sec page-top ev-pg"><div class="wrap narrow">${sum}${this.blkCard()}</div></section>`, { cls: 'events' })); return; }
     const u = Session.user() || {}, D = this._evD = this._evD && this._evD.s === s.sessionId ? this._evD : { s: s.sessionId, name: u.name || '', phone: u.phone || '', note: '', agree: false };
     const html = this.shell(`<section class="sec page-top ev-pg"><div class="wrap narrow">
       ${steps('info')}<h1 class="h-page sm">確認報名資料</h1>${sum}
@@ -4742,7 +4787,7 @@ Object.assign(Front, {
           this._evD = null; Tracker.push('SUBMIT_BOOKING', { meta: { event: ev.eventId, regId: rg.regId } });
           if (rg.status === 'WAITLIST' || rg.status === 'PAID') return App.go('#/events/done/' + rg.regId);
           U.ss.set('mia.ev.reg.' + s.sessionId, rg.regId); this.evPay(root, ev, rg);
-        } catch (er) { errToast(er); b.disabled = false; if (er.code === 'EVENT_DUP') App.go('#/my?tab=events'); }
+        } catch (er) { if (er.code === 'BRAND_BLOCKED') { const u2 = Session.user(); if (u2) { u2.brandBlocked = true; Session.setUser(u2); } return this.evRegister(root, slug, q); } errToast(er); b.disabled = false; if (er.code === 'EVENT_DUP') App.go('#/my?tab=events'); }
       });
     });
   },
@@ -4768,7 +4813,7 @@ Object.assign(Front, {
           if (x.pay.type === 'redirect') { U.ss.set('mia.ev.paying', rg.regId); location.href = x.pay.url; return; }
           if (x.pay.type === 'form') { U.ss.set('mia.ev.paying', rg.regId); const f = document.createElement('form'); f.method = 'POST'; f.action = x.pay.action; Object.keys(x.pay.fields).forEach(k => { const i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = x.pay.fields[k]; f.appendChild(i); }); document.body.appendChild(f); f.submit(); return; }
           if (x.pay.type === 'demo') { const ok = await this.evDemoGateway(x.pay); if (ok == null) { b.disabled = false; return; } await api.call('demoPayEvent', { regId: rg.regId, ok }); App.go('#/events/done/' + rg.regId); }
-        } catch (er) { errToast(er); b.disabled = false; if (er.code === 'EVENT_HOLD_EXPIRED') App.go('#/events/' + ev.slug); }
+        } catch (er) { if (er.code === 'BRAND_BLOCKED') { const u2 = Session.user(); if (u2) { u2.brandBlocked = true; Session.setUser(u2); } this.mount(root, this.shell(`<section class="sec page-top ev-pg"><div class="wrap narrow">${this.blkCard()}</div></section>`, { cls: 'events' })); return; } errToast(er); b.disabled = false; if (er.code === 'EVENT_HOLD_EXPIRED') App.go('#/events/' + ev.slug); }
       });
     });
   },

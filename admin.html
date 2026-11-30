@@ -24,7 +24,7 @@ window.MIA_CONFIG = {
   TIMEZONE: "Asia/Taipei",
   FORCE_DEMO: false,
   TRACKING: true,
-  VERSION: "5.5.0-beta.2"
+  VERSION: "5.6.0-beta.1"
 };
 window.MIA_PART = 'admin';
 window.MIA_SPLIT = true;
@@ -457,6 +457,14 @@ body.admin .lk { display: inline-flex; align-items: center; height: 20px; font-s
 body.admin .lk.y { background: #E1F6E9; color: #24834F; margin: 0; }
 body.admin .lk.n { background: #EEF2F7; color: var(--ink-3); }
 body.admin .lk.r { background: var(--danger-bg); color: var(--danger-ink); }
+body.admin .lk.r.blk { background: #FCE3DC; color: #A0322A; font-weight: 700; }
+body.admin .blk-bar { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 10px; padding: 10px 12px; border-radius: 12px; background: #FDECE8; border: 1px solid #F5CFC2; color: #A0322A; font-size: 13px; line-height: 1.6; }
+body.admin .blk-bar svg { flex: none; margin-top: 3px; } body.admin .blk-bar a { color: inherit; text-decoration: underline; margin-left: 4px; }
+body.admin .blk-note { width: 100%; min-width: 160px; }
+body.admin .blk-tbl td { vertical-align: top; } body.admin .blk-tbl small { display: block; color: var(--ink-3); font-size: 12px; margin-top: 2px; } body.admin .blk-tbl th { text-align: left; }
+body.admin .blk-res { list-style: none; margin: 6px 0 10px; padding: 0; display: flex; flex-direction: column; gap: 4px; max-height: 220px; overflow: auto; }
+body.admin .blk-res button { width: 100%; display: flex; gap: 8px; align-items: center; text-align: left; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line, #E8EEF6); background: #fff; font-size: 13px; cursor: pointer; }
+body.admin .blk-res button.on { border-color: #24406B; background: #F3F7FD; } body.admin .blk-res small { color: var(--ink-3); } body.admin .blk-res .none { font-size: 12.5px; color: var(--ink-3); padding: 6px 2px; }
 body.admin .light { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
 body.admin .light::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 body.admin .light.ok { color: var(--ok-ink); }
@@ -2306,7 +2314,7 @@ const ERR_MSG = {
   FILE_EXPIRED: '檔案下載期限已過，需要的話請留言給 Mia',
   AUTH_REQUIRED: '請先以 LINE 登入', AUTH_EXPIRED: '登入已過期，請重新登入', AUTH_INVALID: '登入狀態無效，請重新登入', FORBIDDEN: '沒有管理權限',
   BAD_REQUEST: '資料格式不正確', NOT_FOUND: '找不到這筆資料', SLOT_TAKEN: '此時段剛被預約，請選擇其他時段', SLOT_INVALID: '此時段目前無法預約，請重新選擇',
-  PLAN_DISABLED: '此方案目前未開放預約', PLAN_IN_USE: '此方案已有預約紀錄，無法刪除，可改為下架', CUSTOMER_BLOCKED: '已累積兩次未出席，暫不受理預約',
+  PLAN_DISABLED: '此方案目前未開放預約', PLAN_IN_USE: '此方案已有預約紀錄，無法刪除，可改為下架', CUSTOMER_BLOCKED: '已累積兩次未出席，暫不受理預約', BRAND_BLOCKED: '這個帳號目前無法線上預約。', BLOCK_KEY: '金鑰不正確',
   RESCHEDULE_LIMIT: '此預約已改期過，無法再次改期', RESCHEDULE_TOO_LATE: '已超過可改期期限', INVALID_STATE: '目前狀態無法進行此操作',
   LINE_ERROR: 'LINE 連線失敗', SETUP_PASSWORD_INVALID: '設定密碼不正確', SETUP_DISABLED: '目前未開放註冊管理員', LOCK_TIMEOUT: '系統忙碌中，請稍後再試', INTERNAL: '系統發生錯誤',
   QUIZ_DISABLED: '「尋找你的星球」目前未開放', QUIZ_INVALID: '作答資料不完整，請重新作答', QUIZ_NOT_FOUND: '找不到這份測驗', EVENT_NOT_FOUND: '找不到這個活動', ENTRY_NOT_FOUND: '找不到這個入口', EVENT_FULL: '這個場次已額滿', EVENT_CLOSED: '這個場次目前無法報名', EVENT_DUP: '你已經報名這個場次了', EVENT_HOLD_EXPIRED: '付款時間已過，名額已釋出，請重新報名', PAY_METHOD_OFF: '這個付款方式目前未開放', PAY_FAILED: '付款沒有完成，可以重新付款', PAY_GATEWAY: '金流尚未設定完成，請稍後再試', EVENT_IN_USE: '已有報名紀錄的活動無法刪除，可改為關閉', SESSION_IN_USE: '已有報名的場次不能刪除，可改為取消場次', EVENT_NO_REFUND: '已超過可取消的期限，如需轉場次請聯繫 Mia', QUIZ_TPL_IN_USE: '這份範本已有作答紀錄，無法刪除，可改為關閉', QUIZ_Q_IN_USE: '這題正在範本中使用，不能刪除，只能停用', SLUG_TAKEN: '這個網址代號已被使用', FAQ_CATEGORY_IN_USE: '此分類仍有問題，請先移動或刪除'
@@ -3112,6 +3120,47 @@ if (typeof MockBackend !== 'undefined') (() => {   /* 正式網站沒有假資�
   P.a_adminCopyEvent = function (d, ctx) { const o = copy0.call(this, d, ctx), r = this.evEv(o.eventId); if (r) r.clicks = 0; return o; };
 })();
 
+/* ---- mock-v56.js ---- */
+/* ===================== v5.6 展示模式：封鎖名單（與 Code.gs v5.6 相同規則；展示用金鑰 demo-block-key-0000000000000000） ===================== */
+if (typeof MockBackend !== 'undefined') (() => {   /* 正式網站沒有假資料引擎，這段不執行 */
+  const P = MockBackend.prototype, KEY = 'demo-block-key-0000000000000000', MA = '這個帳號目前無法線上預約。', MB = '這個帳號目前無法使用。', SRC = { game: '小遊戲違規', manual: '手動' };
+  P.blkList = function () { if (!this.db.blocklist) this.db.blocklist = []; return this.db.blocklist; };
+  P.blkOf = function (uid) { return uid ? this.blkList().find(r => r.lineUserId === uid && r.status === 'BLOCKED') || null : null; };
+  P.blkOut = function (r) { const c = this.cust(r.lineUserId); return Object.assign(U.clone(r), { name: c ? (c.name || c.displayName || '') : '', displayName: c ? c.displayName || '' : '', phone: c ? c.phone || '' : '', known: !!c, sourceLabel: SRC[r.source] || r.source }); };
+  P.blkGuard = function (ctx, msg) { if (ctx && ctx.uid && this.blkOf(ctx.uid)) fail('BRAND_BLOCKED', msg); };
+  P.blkSet = function (ctx, uid, o) {
+    let cur = this.blkOf(uid); const t = U.iso();
+    if (cur) { if (o.reason) cur.reason = o.reason; if (o.note) cur.note = o.note; cur.updatedAt = t; this.audit(ctx, 'blockUpdate', 'blocklist', uid, {}, cur, o.reason); }
+    else { cur = { blockId: 'BLK-' + U.rid(4).toUpperCase(), lineUserId: uid, status: 'BLOCKED', source: o.source, reason: o.reason, note: o.note || '', blockedAt: t, blockedBy: o.by || '', releasedAt: '', releasedBy: '', releaseNote: '', updatedAt: t }; this.blkList().push(cur); this.audit(ctx, 'blockAdd', 'blocklist', uid, {}, cur, SRC[o.source] + '：' + o.reason); }
+    return cur;
+  };
+  P.blkRelease = function (ctx, row, by, note) { Object.assign(row, { status: 'RELEASED', releasedAt: U.iso(), releasedBy: by || '', releaseNote: note || '', updatedAt: U.iso() }); this.audit(ctx, 'blockRelease', 'blocklist', row.lineUserId, {}, row, note); return row; };
+  const uo0 = P.userOut; P.userOut = function (c) { const o = uo0.call(this, c); o.brandBlocked = !!this.blkOf(c.lineUserId); return o; };
+  [['a_createBooking', MA], ['a_registerEvent', MA], ['a_payEvent', MA]].forEach(([k, m]) => { const f = P[k]; P[k] = function (d, ctx) { this.blkGuard(ctx, m); return f.call(this, d, ctx); }; });
+  const co0 = P.custOut; P.custOut = function (c) { const o = co0.call(this, c), b = this.blkOf(c.lineUserId); o.brandBlocked = !!b; if (b) o.brandBlock = { blockedAt: b.blockedAt, source: b.source, sourceLabel: SRC[b.source] }; return o; };
+  const lb0 = P.a_adminListBookings; P.a_adminListBookings = function (d, ctx) { const x = lb0.call(this, d, ctx); (x.bookings || []).forEach(o => { o.brandBlocked = !!this.blkOf(o.lineUserId); }); return x; };
+  const gb0 = P.a_adminGetBooking; P.a_adminGetBooking = function (d, ctx) { const x = gb0.call(this, d, ctx), b = x.booking && this.blkOf(x.booking.lineUserId); if (b) { x.booking.brandBlocked = true; x.booking.brandBlock = { blockedAt: b.blockedAt, source: b.source, sourceLabel: SRC[b.source] }; } return x; };
+  const ro0 = P.a_adminGetRoster; P.a_adminGetRoster = function (d, ctx) { const x = ro0.call(this, d, ctx); (x.regs || []).concat(x.waitlist || []).forEach(r => { r.brandBlocked = !!this.blkOf(r.lineUserId); }); return x; };
+  P.a_adminGetBlocklist = function () {
+    const rows = this.blkList().map(r => this.blkOut(r)), on = rows.filter(r => r.status === 'BLOCKED').sort((a, b) => b.blockedAt.localeCompare(a.blockedAt)), off = rows.filter(r => r.status === 'RELEASED').sort((a, b) => b.releasedAt.localeCompare(a.releasedAt));
+    return { items: on, released: off, ids: on.map(r => r.lineUserId), keySet: true };
+  };
+  P.a_adminBlockAdd = function (d, ctx) {
+    const uid = String(d.lineUserId || '').trim(); if (!/^U[0-9A-Za-z_-]{4,64}$/.test(uid)) fail('BAD_REQUEST', 'LINE 編號格式不正確（U 開頭）');
+    const reason = String(d.reason || '').trim().slice(0, 100); if (!reason) fail('BAD_REQUEST', '請填寫原因（只有你看得到）');
+    if (this.db.admins.some(a => a.lineUserId === uid)) fail('BAD_REQUEST', '不能封鎖管理員帳號'); if (this.blkOf(uid)) fail('BAD_REQUEST', '這位客人已經在封鎖名單');
+    return { item: this.blkOut(this.blkSet(ctx, uid, { source: 'manual', reason, note: String(d.note || '').slice(0, 200), by: ctx.admin.displayName || 'Mia' })) };
+  };
+  P.a_adminBlockNote = function (d, ctx) { const r = this.blkList().find(x => x.blockId === d.blockId); if (!r) fail('NOT_FOUND'); r.note = String(d.note || '').slice(0, 200); r.updatedAt = U.iso(); this.audit(ctx, 'blockNote', 'blocklist', r.lineUserId, {}, r); return { item: this.blkOut(r) }; };
+  P.a_adminBlockRelease = function (d, ctx) { const r = this.blkList().find(x => x.blockId === d.blockId && x.status === 'BLOCKED'); if (!r) fail('NOT_FOUND'); this.blkRelease(ctx, r, ctx.admin.displayName || 'Mia', String(d.note || '').slice(0, 200)); return { item: this.blkOut(r) }; };
+  P.a_blockSet = function (d, ctx) {
+    if (d.key !== KEY) fail('BLOCK_KEY'); const uid = String(d.lineUserId || ''); if (!/^U[0-9A-Za-z_-]{4,64}$/.test(uid)) fail('BAD_REQUEST', 'LINE 編號格式不正確（U 開頭）');
+    if (d.block === false) { const r = this.blkOf(uid); if (r) this.blkRelease(ctx, r, d.by || '療癒小時光', d.reason || '療癒小時光解除'); return { lineUserId: uid, blocked: false }; }
+    const r = this.blkSet(ctx, uid, { source: 'game', reason: String(d.reason || '小遊戲違規').slice(0, 100), by: d.by || '療癒小時光' }); return { lineUserId: uid, blocked: true, blockedAt: r.blockedAt, source: r.source };
+  };
+  P.a_blockCheck = function (d) { if (d.key !== KEY) fail('BLOCK_KEY'); if (Array.isArray(d.lineUserIds)) { const items = {}; d.lineUserIds.slice(0, 50).forEach(u => { items[u] = !!this.blkOf(u); }); return { items }; } const b = this.blkOf(d.lineUserId); return { lineUserId: d.lineUserId, blocked: !!b, blockedAt: b ? b.blockedAt : '' }; };
+})();
+
 /* ---- admin-ui.js ---- */
 /* ===================== ADMIN UI helpers (Builder K) =====================
    Shared by admin.js / admin-content.js / admin-quiz.js / admin-faq.js.
@@ -3319,7 +3368,7 @@ const AUI = {
 /* ===================== ADMIN (管理後台) — v2 (Builder K) ===================== */
 /* 5 top-level items (v2.1): 今日・預約・客人・收款・設定 */
 const NAV = [['今日', 'grid', ''], ['預約', 'list', 'bookings'], ['客人', 'people', 'clients'], ['收款', 'coin', 'payments'], ['課程', 'star', 'events'], ['消息', 'bell', 'news'], ['塔羅', 'moon', 'tarot'], ['設定', 'gear', 'settings']].filter(n => !(window.MIA_SPLIT && n[2] === 'tarot'));   /* 拆站後塔羅在陪伴後台 */
-const CLIENT_TABS = [['customers', '客戶追蹤'], ['companions', '陪伴追蹤'], ['sources', '來源分析']];
+const CLIENT_TABS = [['customers', '客戶追蹤'], ['companions', '陪伴追蹤'], ['sources', '來源分析'], ['blocklist', '封鎖名單']];
 const PAY_TABS = [['checking', '待對帳'], ['unpaid', '待付款'], ['transfer', '課程・全能量'], ['records', '收款紀錄']];
 const SET_TABS = [['slots', '時段'], ['plans', '方案'], ['content', '網站內容'], ['quiz', '測驗'], ['faq', '常見問題'], ['templates', '通知訊息'], ['entries', '入口與來源'], ['integration', '串接'], ['vars', '變數'], ['logs', '紀錄'], ['test', '流程測試']];
 const LOG_TABS = [['audit', '操作紀錄'], ['notify', '通知紀錄']];
@@ -3329,12 +3378,12 @@ const ACTION_LABEL = {
   adminConfirmDeposit: '確認訂金', adminConfirmBalance: '確認尾款', adminSendZoomLink: '寄送連結', adminMarkDone: '標記完成', adminMarkNoShow: '標記未出席', adminCancelBooking: '取消預約',
   adminReschedule: '改期', adminUpdateBooking: '編輯預約', adminCreateBooking: '新增預約', adminBulkConfirmDeposit: '批次對帳', adminSavePlan: '儲存方案', adminDeletePlan: '刪除方案', adminReorderPlans: '調整方案順序', adminSaveAvailability: '儲存時段',
   adminSaveOverride: '儲存例外日', adminDeleteOverride: '刪除例外日', adminSaveTemplate: '儲存範本', adminSendTest: '傳送測試', adminSaveSettings: '儲存設定', adminTestConnection: '測試連線',
-  adminInstallTriggers: '安裝排程', adminBlockCustomer: '封鎖客戶', adminUnblockCustomer: '解除封鎖', adminSetCustomerBlock: '封鎖設定', adminRemoveAdmin: '移除管理員', adminResendNotify: '重送通知',
+  adminInstallTriggers: '安裝排程', adminBlockCustomer: '暫停預約', adminUnblockCustomer: '恢復預約', adminSetCustomerBlock: '暫停預約設定', blockAdd: '加入封鎖名單', blockUpdate: '更新封鎖原因', blockRelease: '解除封鎖', blockNote: '封鎖名單備註', blockKeyRejected: '封鎖金鑰錯誤', adminRemoveAdmin: '移除管理員', adminResendNotify: '重送通知',
   adminSaveSiteContent: '儲存網站內容', adminSavePlanDetail: '儲存方案內容', adminSaveFaq: '儲存問題', adminDeleteFaq: '刪除問題', adminReorderFaq: '調整問題順序', adminBulkFaq: '批次上下架',
   adminSaveFaqCategory: '儲存分類', adminDeleteFaqCategory: '刪除分類', adminReorderFaqCategories: '調整分類順序', adminSaveQuizQuestion: '儲存題目', adminSaveQuizTemplate: '儲存測驗範本', adminSaveEvent: '儲存活動', adminSaveEntry: '儲存入口', adminDeleteEntry: '刪除入口', adminCopyEvent: '複製活動', adminDeleteEvent: '刪除活動', adminCancelSession: '取消場次', adminNotifySession: '傳訊息給場次', adminCheckIn: '課程報到', adminCancelReg: '取消報名', adminMarkRefunded: '標記已退款', adminMoveReg: '轉場次', adminOfferWaitlist: '通知候補遞補', adminCopyQuizTemplate: '複製測驗範本', adminDeleteQuizTemplate: '刪除測驗範本', adminReorderQuizTemplates: '調整範本順序', adminCopyQuizQuestion: '複製題目', adminDeleteQuizQuestion: '刪除題目', adminReorderQuiz: '調整題目順序', adminArchiveLogs: '封存紀錄', adminSaveReport: '儲存總結報告', adminUploadFile: '上傳檔案', adminDeleteFile: '移除檔案', adminSendReport: '發送總結報告', adminTarotSaveReading: '儲存全能量解讀', adminTarotSendReading: '發送全能量解讀', adminTarotGenCodes: '產生活動代碼', adminTarotVoidCode: '作廢代碼', adminTarotReissue: '重發代碼', adminTarotSaveCard: '修改牌義'
 };
 const TARGET_LABEL = { booking: '預約', plan: '方案', availability: '時段', override: '例外日', template: '通知範本', settings: '設定', customer: '客戶', admin: '管理員', content: '網站內容', faq: '常見問題', quiz: '尋找你的星球', logs: '紀錄', tarot: '塔羅' };
-const FIELD_LABEL = { status: '狀態', depositConfirmedAt: '訂金確認', balanceStatus: '尾款狀態', balanceConfirmedAt: '尾款確認', zoomLink: 'Zoom', linkSentAt: '連結寄送', preReminderSentAt: '提醒寄送', completedAt: '完成時間', companionEndDate: '陪伴期結束', noShowAt: '未出席', cancelledAt: '取消時間', cancelledBy: '取消者', cancelReason: '取消原因', date: '日期', startTime: '開始', endTime: '結束', rescheduleCount: '改期次數', originalDate: '原日期', originalTime: '原時間', rescheduledAt: '改期時間', name: '名稱', price: '售價', deposit: '訂金', durationMinutes: '時長', enabled: '上架', tagline: '說明', style: '樣式', category: '分類', body: '內容', title: '標題', blocked: '封鎖', blockedReason: '封鎖原因', noShowCount: '未出席次數', reportSent: '報告已交', adminNote: '備註', topic: '主題', phone: '手機', ig: 'IG', depositSubmittedAt: '訂金回填', question: '問題', answer: '答案', home: '首頁顯示', categoryId: '分類', text: '文字' };
+const FIELD_LABEL = { status: '狀態', depositConfirmedAt: '訂金確認', balanceStatus: '尾款狀態', balanceConfirmedAt: '尾款確認', zoomLink: 'Zoom', linkSentAt: '連結寄送', preReminderSentAt: '提醒寄送', completedAt: '完成時間', companionEndDate: '陪伴期結束', noShowAt: '未出席', cancelledAt: '取消時間', cancelledBy: '取消者', cancelReason: '取消原因', date: '日期', startTime: '開始', endTime: '結束', rescheduleCount: '改期次數', originalDate: '原日期', originalTime: '原時間', rescheduledAt: '改期時間', name: '名稱', price: '售價', deposit: '訂金', durationMinutes: '時長', enabled: '上架', tagline: '說明', style: '樣式', category: '分類', body: '內容', title: '標題', blocked: '暫停預約', blockedReason: '暫停原因', noShowCount: '未出席次數', reportSent: '報告已交', adminNote: '備註', topic: '主題', phone: '手機', ig: 'IG', depositSubmittedAt: '訂金回填', question: '問題', answer: '答案', home: '首頁顯示', categoryId: '分類', text: '文字' };
 const TODO_META = { confirm_deposit: ['確認訂金', 'coin', 'warm'], confirm_balance: ['確認尾款', 'coin', 'rose'], send_link: ['寄送 Zoom 連結', 'video', 'peach'], balance_due: ['尾款到期提醒', 'clock', 'red'] };
 const LIST_TABS = [['ALL', '全部'], ['UNPAID', '待付訂金'], ['CHECKING_ANY', '待對帳'], ['DEPOSIT_PAID', '訂金已付'], ['BALANCE_PAID', '尾款已付'], ['LINK_SENT', '已寄連結'], ['DONE', '已完成'], ['NO_SHOW', '未出席'], ['CANCELLED', '已取消']];
 const PRESETS = [['week_checking', '本週待對帳'], ['noshow2', '未出席累計 2 次'], ['first_time', '新客首次預約'], ['balance_due_3d', '尾款 3 日內到期']];
@@ -3362,7 +3411,7 @@ const Admin = {
     else if (sub === 'news') fn = 'news';
     else if (sub === 'tarot' && SPLIT) { location.href = careUrl() + 'admin.html#/admin/tarot'; return; }
     else if (sub === 'tarot') { const t = TAROT_TABS.find(x => x[0] === path[2]) ? path[2] : 'pending'; this.ttab = t; key = 'tarot/' + t; rest = path.slice(3); fn = 'tr_' + t; }
-    else if (['customers', 'companions', 'sources'].includes(sub)) { fn = sub; this.sec = 'clients'; }
+    else if (['customers', 'companions', 'sources', 'blocklist'].includes(sub)) { fn = sub; this.sec = 'clients'; }
     else if (sub === 'payments') { const t = PAY_TABS.find(x => x[0] === path[2]) ? path[2] : 'checking'; fn = 'payments'; key = 'payments/' + t; this.ptab = t; }
     else if (sub === 'settings') {
       const t = SET_TABS.find(x => x[0] === path[2]) ? path[2] : 'slots'; this.stab = t; key = 'settings/' + t; rest = path.slice(3);
@@ -3370,7 +3419,7 @@ const Admin = {
       else fn = t;
     }
     if (!fn || typeof this[fn] !== 'function') return App.go('#/admin');
-    this.sec = ['customers', 'companions', 'sources'].includes(sub) ? 'clients' : sub;
+    this.sec = ['customers', 'companions', 'sources', 'blocklist'].includes(sub) ? 'clients' : sub;
     if (key !== this.sub) { this._av = null; this._avDirty = false; this._tplDraft = null; this.sel.clear(); }
     this.sub = key; AUI.closePops();
     await this.payMode();
@@ -3836,7 +3885,7 @@ const Admin = {
       return `<tr class="${on ? 'sel' : ''} ${ns >= lim && HOLDING.includes(b.status) ? 'warn' : ''}" data-row="${b.bookingId}">
         <td class="c-sel">${AUI.cbx(on, `data-sel="${b.bookingId}"`, '選取 ' + b.bookingId)}</td>
         ${has('id') ? `<td class="c-id num">${U.esc(b.bookingId)}</td>` : ''}
-        <td class="c-who"><b>${U.esc(b.name)}${b.isFriend === false ? '<span class="lk n">未加好友</span>' : ''}</b><small class="num">${U.esc(b.phone)}</small></td>
+        <td class="c-who"><b>${U.esc(b.name)}${b.brandBlocked ? '<span class="lk r blk">封鎖名單</span>' : ''}${b.isFriend === false ? '<span class="lk n">未加好友</span>' : ''}</b><small class="num">${U.esc(b.phone)}</small></td>
         <td class="c-plan">${AUI.tagPlan(b.planStyle, b.planName)}</td>
         <td class="c-when"><b class="num">${U.dot(b.date).slice(5)}（${WD[U.dow(b.date)]}）${b.startTime}</b><small class="num">${b.rescheduleCount ? '已改期 ' + b.rescheduleCount + ' 次' : '建立 ' + U.tsLabel(b.createdAt).slice(5)}</small></td>
         ${has('pay') ? `<td class="c-pay"><b>${(PAY_META[b.depositMethod] || {}).label || '—'}</b><small class="num">${b.depositRef ? '末五碼 ' + U.esc(b.depositRef) : b.status === 'UNPAID' ? '尚未回填' : '—'}</small></td>` : ''}
@@ -3970,7 +4019,7 @@ const Admin = {
     if (kb) kb.innerHTML = this.payKinds(tab).map(([k, l]) => `<button role="tab" class="${s.kind === k ? 'on' : ''}" aria-selected="${s.kind === k}" data-kind="${k}">${l}<b class="num">${AUI.n(counts[k] || 0)}</b></button>`).join('');
     const list = res.bookings || []; const T = U.today();
     const meth = (m, ref) => `<b>${(PAY_META[m] || {}).label || '—'}</b><small class="num">${ref ? '末五碼 ' + U.esc(ref) : '—'}</small>`;
-    const who = b => `<td class="c-who"><b>${U.esc(b.name)}</b><small class="num">${U.esc(b.phone)}・${U.esc(b.bookingId)}</small></td>`;
+    const who = b => `<td class="c-who"><b>${U.esc(b.name)}${b.brandBlocked ? '<span class="lk r blk">封鎖名單</span>' : ''}</b><small class="num">${U.esc(b.phone)}・${U.esc(b.bookingId)}</small></td>`;
     const when = b => `<td class="c-when"><b class="num">${U.dot(b.date).slice(5)}（${WD[U.dow(b.date)]}）${b.startTime}</b><small>${AUI.tagPlan(b.planStyle, b.planName)}</small></td>`;
     const isBal = b => b.status !== 'CHECKING' && b.balanceStatus === 'CHECKING';
     this._pkind = {};
@@ -4099,12 +4148,12 @@ const Admin = {
         cpick.hidden = false; cpick.innerHTML = `${AUI.avatar(c.name || c.displayName)}<span><b>${U.esc(c.name || c.displayName)}</b><small class="num">${U.esc(c.phone || '未留手機')}・LINE ${U.esc(c.displayName || '')}${c.noShowCount ? `・未出席 ${c.noShowCount} 次` : ''}</small></span><button type="button" class="btn txt sm" data-unpick>更換</button>`;
         cpick.querySelector('[data-unpick]').addEventListener('click', () => { st.cust = null; cpick.hidden = true; cq.focus(); });
         const ig = d.querySelector('#ni'); if (ig && !ig.value && c.ig) ig.value = c.ig;
-        if (c.blocked) toast('這位客人已被封鎖', 'err');
+        if (c.blocked) toast('這位客人目前暫停預約', 'err'); if (c.brandBlocked) toast('這位客人在封鎖名單', 'err');
       };
       cq.addEventListener('input', AUI.debounce(async () => {
         const qv = cq.value.trim(); if (!qv) { cres.innerHTML = ''; return; }
         try { const x = await api.call('adminGetCustomers', { q: qv, page: 1, pageSize: 6 }); const cs = x.customers || [];
-          cres.innerHTML = cs.length ? cs.map((c, i) => `<li><button type="button" data-ci="${i}" role="option">${AUI.avatar(c.name || c.displayName)}<span><b>${U.esc(c.name || c.displayName)}</b><small class="num">${U.esc(c.phone || '—')}・${c.bookingsCount || 0} 筆預約</small></span>${c.blocked ? '<span class="st s-noshow">已封鎖</span>' : ''}</button></li>`).join('') : `<li class="none">找不到客人，可改用「新客人」</li>`;
+          cres.innerHTML = cs.length ? cs.map((c, i) => `<li><button type="button" data-ci="${i}" role="option">${AUI.avatar(c.name || c.displayName)}<span><b>${U.esc(c.name || c.displayName)}</b><small class="num">${U.esc(c.phone || '—')}・${c.bookingsCount || 0} 筆預約</small></span>${c.brandBlocked ? '<span class="st s-noshow">封鎖名單</span>' : c.blocked ? '<span class="st s-noshow">暫停預約</span>' : ''}</button></li>`).join('') : `<li class="none">找不到客人，可改用「新客人」</li>`;
           cres.querySelectorAll('[data-ci]').forEach(b => b.addEventListener('click', () => pick(cs[+b.dataset.ci])));
         } catch (e) { errToast(e); }
       }, 300));
@@ -4144,6 +4193,7 @@ const Admin = {
       .map((x, i) => [x, i]).sort((x, y) => y[0].ts.localeCompare(x[0].ts) || x[1] - y[1]).map(x => x[0]).slice(0, 40);
     const H = HOLDING.includes(b.status);
     AUI.drawer(`
+      ${b.brandBlocked ? `<div class="blk-bar">${ic('warn')}<span><b>這位客人在封鎖名單</b>（${U.dot((b.brandBlock || {}).blockedAt ? b.brandBlock.blockedAt.slice(0, 10) : '')}・${U.esc((b.brandBlock || {}).sourceLabel || '')}）。已存在的預約不會自動取消，要取消或退款請照平常的方式處理。<a href="#/admin/blocklist">查看封鎖名單 ›</a></span></div>` : ''}
       <header class="dw-h"><div><h3>${U.esc(b.name)}<span class="num">・${U.esc(b.bookingId)}</span></h3><small class="num">${U.dateLabel(b.date, true)} ${b.startTime} – ${b.endTime}</small></div><span class="st ${b.statusClass}">${b.statusLabel}</span><button class="x" data-dx aria-label="關閉">${ic('x')}</button></header>
       <div class="dw-b">
         ${H ? `<div class="dw-acts">${['UNPAID', 'CHECKING'].includes(b.status) ? `<button class="btn pri sm" data-dep="${id}">${this.full() ? '確認付款' : '確認訂金'}</button>` : ''}${b.balanceStatus === 'CHECKING' ? `<button class="btn pri sm" data-bal="${id}">確認尾款</button>` : ''}${['CONFIRMED', 'LINK_SENT'].includes(b.status) ? `<button class="btn ghost sm" data-link="${id}">寄送連結</button><button class="btn ghost sm" data-dn>標記完成</button><button class="btn ghost sm" data-ns>標記未出席</button>` : ''}<button class="btn ghost sm" data-rs>改期</button><button class="btn ghost sm" data-ed>編輯</button>${b.lineUserId ? '<button class="btn ghost sm" data-cusend>傳送訊息</button>' : ''}<button class="btn danger sm" data-cc>取消</button></div>` : ''}
@@ -4231,10 +4281,10 @@ const Admin = {
     let res; try { res = await api.call('adminGetCustomers', { q: s.q, filter: s.tab, lastStep: s.step ? +s.step : undefined, page: s.page, pageSize: s.ps }); } catch (e) { errToast(e); return; }
     if (seq !== this._cseq || !document.body.contains(r)) return;
     const c = res.counts || {};
-    r.querySelector('[data-ctabs]').innerHTML = [['all', '全部'], ['booked', '已預約'], ['abandoned', '中途離開'], ['blocked', '已封鎖']].map(([k, l]) => `<button role="tab" aria-selected="${s.tab === k}" class="${s.tab === k ? 'on' : ''} ${k === 'blocked' && c[k] ? 'hl' : ''}" data-ct="${k}">${l}<b>${AUI.n(c[k] || 0)}</b></button>`).join('');
+    r.querySelector('[data-ctabs]').innerHTML = [['all', '全部'], ['booked', '已預約'], ['abandoned', '中途離開'], ['blocked', '暫停預約']].map(([k, l]) => `<button role="tab" aria-selected="${s.tab === k}" class="${s.tab === k ? 'on' : ''} ${k === 'blocked' && c[k] ? 'hl' : ''}" data-ct="${k}">${l}<b>${AUI.n(c[k] || 0)}</b></button>`).join('');
     const dots = st => `<span class="steps8" title="${st ? st + '/8 ' + (STEP_LABELS[st] || '') : '—'}">${[1, 2, 3, 4, 5, 6, 7, 8].map(i => `<i class="${i <= st ? 'y' : ''}"></i>`).join('')}<span>${st ? `${st}/8 ${U.esc(STEP_LABELS[st] || '')}` : '—'}</span></span>`;
     const rows = (res.customers || []).map(x => `<tr class="${x.blocked ? 'warn' : ''}" data-crow="${U.esc(x.lineUserId)}">
-      <td class="c-who"><span class="whoav">${AUI.avatar(x.name || x.displayName)}<span><b>${U.esc(x.name || x.displayName)}${x.blocked ? '<span class="lk r">已封鎖</span>' : ''}</b><small class="num">${U.esc(x.phone || x.displayName || '')}</small></span></span></td>
+      <td class="c-who"><span class="whoav">${AUI.avatar(x.name || x.displayName)}<span><b>${U.esc(x.name || x.displayName)}${x.brandBlocked ? '<span class="lk r blk">封鎖名單</span>' : ''}${x.blocked ? '<span class="lk r">暫停預約</span>' : ''}</b><small class="num">${U.esc(x.phone || x.displayName || '')}</small></span></span></td>
       <td class="c-line"><span class="lk ${x.isFriend ? 'y' : 'n'}">${x.isFriend ? '已加好友' : '未加好友'}</span></td>
       <td class="num c-cnt">${x.bookingsCount}</td><td class="c-ns"><span class="nos ${x.noShowCount >= 2 ? 'w' : x.noShowCount ? 'o' : ''} num">${x.noShowCount}</span></td>
       <td class="c-st">${x.lastBooking ? `<span class="st ${x.lastBooking.statusClass}">${x.lastBooking.statusLabel}</span><small class="num">${U.dot(x.lastBooking.date).slice(5)}</small>` : '<span class="muted">—</span>'}</td>
@@ -4251,10 +4301,11 @@ const Admin = {
     const { customer: c, bookings, activity, notifyLog } = await api.call('adminGetCustomerTimeline', { lineUserId: uid });
     const groups = {}; activity.forEach(a => { (groups[a.sessionId] = groups[a.sessionId] || []).push(a); });
     AUI.drawer(`
-      <header class="dw-h">${AUI.avatar(c.name || c.displayName, 'lg')}<div><h3>${U.esc(c.name || c.displayName)}</h3><small>LINE：${U.esc(c.displayName)}・${c.isFriend ? '已加好友' : '未加好友'}・首次 <span class="num">${U.tsLabel(c.firstSeenAt).slice(0, 10)}</span></small></div><button class="x" data-dx aria-label="關閉">${ic('x')}</button></header>
+      ${c.brandBlocked ? `<div class="blk-bar">${ic('warn')}<span><b>這位客人在封鎖名單</b>（${U.dot(String((c.brandBlock || {}).blockedAt || '').slice(0, 10))}・${U.esc((c.brandBlock || {}).sourceLabel || '')}）。<a href="#/admin/blocklist">查看封鎖名單 ›</a></span></div>` : ''}
+      <header class="dw-h">${AUI.avatar(c.name || c.displayName, 'lg')}<div><h3>${U.esc(c.name || c.displayName)}${c.brandBlocked ? '<span class="lk r blk">封鎖名單</span>' : ''}</h3><small>LINE：${U.esc(c.displayName)}・${c.isFriend ? '已加好友' : '未加好友'}・首次 <span class="num">${U.tsLabel(c.firstSeenAt).slice(0, 10)}</span></small></div><button class="x" data-dx aria-label="關閉">${ic('x')}</button></header>
       <div class="dw-b">
-        <section class="dw-card"><h4>客戶概況</h4><dl class="kv"><dt>手機</dt><dd class="num">${U.esc(c.phone || '—')}</dd><dt>IG</dt><dd>${c.ig ? '@' + U.esc(c.ig) : '—'}</dd><dt>預約</dt><dd>${c.bookingsCount} 筆・完成 ${c.completedCount || 0}</dd><dt>未出席</dt><dd>${c.noShowCount} 次${c.blocked ? `・<span class="dn">已封鎖（${U.esc(c.blockedReason)}）</span>` : ''}</dd><dt>漏斗步驟</dt><dd>${c.lastStep ? c.lastStep + '/8 ' + U.esc(STEP_LABELS[c.lastStep] || '') : '—'}</dd></dl>
-          <div class="dw-acts"><button class="btn sm ${c.blocked ? 'ghost' : 'danger'}" data-blk="${c.blocked ? 0 : 1}">${c.blocked ? '解除封鎖' : '封鎖'}</button><button class="btn soft sm" data-nbk>${ic('plus')}為這位客人新增預約</button></div></section>
+        <section class="dw-card"><h4>客戶概況</h4><dl class="kv"><dt>手機</dt><dd class="num">${U.esc(c.phone || '—')}</dd><dt>IG</dt><dd>${c.ig ? '@' + U.esc(c.ig) : '—'}</dd><dt>預約</dt><dd>${c.bookingsCount} 筆・完成 ${c.completedCount || 0}</dd><dt>未出席</dt><dd>${c.noShowCount} 次${c.blocked ? `・<span class="dn">暫停預約（${U.esc(c.blockedReason)}）</span>` : ''}</dd><dt>漏斗步驟</dt><dd>${c.lastStep ? c.lastStep + '/8 ' + U.esc(STEP_LABELS[c.lastStep] || '') : '—'}</dd></dl>
+          <div class="dw-acts"><button class="btn sm ${c.blocked ? 'ghost' : 'danger'}" data-blk="${c.blocked ? 0 : 1}">${c.blocked ? '恢復預約' : '暫停預約'}</button>${c.brandBlocked ? '' : `<button class="btn ghost sm" data-bladd>加入封鎖名單</button>`}<button class="btn soft sm" data-nbk>${ic('plus')}為這位客人新增預約</button></div></section>
         <section class="dw-card"><h4>預約紀錄</h4>${bookings.length ? `<ul class="blist">${bookings.map(b => `<li>${AUI.tagPlan(b.planStyle, b.planName)}<span class="num">${U.dateLabel(b.date)} ${b.startTime}</span><span class="st ${b.statusClass}">${b.statusLabel}</span><button class="btn soft sm" data-open="${b.bookingId}">明細</button></li>`).join('')}</ul>` : '<p class="none">尚未預約</p>'}</section>
         <section class="dw-card"><h4>前台操作時間軸</h4>${Object.keys(groups).length ? Object.keys(groups).map(sid => { const g = groups[sid]; return `<div class="sess num">瀏覽 ${U.tsLabel(g[g.length - 1].ts)}・${g.length} 個動作</div><ol class="tline">${g.map(a => `<li><span class="tm num">${U.tsLabel(a.ts).slice(5)}</span><span class="dt ${this.actLine(a.event)}"></span><span class="tx"><b>${EVENT_LABEL[a.event] || a.event}</b>${a.step ? `<small>步驟 ${a.step}</small>` : ''}${a.date ? `<small class="num">${U.dot(a.date).slice(5)} ${a.time || ''}</small>` : ''}${a.bookingId ? `<small class="num">${U.esc(a.bookingId)}</small>` : ''}</span></li>`).join('')}</ol>`; }).join('') : '<p class="none">尚無前台紀錄</p>'}</section>
         <section class="dw-card"><h4>LINE 通知</h4>${notifyLog.length ? `<ul class="nlist">${notifyLog.slice(0, 20).map(n => `<li><span class="num tm">${U.tsLabel(n.ts)}</span><b>${U.esc(this.tplName(n.templateKey))}</b><span class="light ${n.status === 'SENT' ? 'ok' : n.status === 'FAILED' ? 'err' : 'unset'}">${n.status === 'SENT' ? '已傳送' : n.status === 'FAILED' ? '失敗' : '略過'}</span></li>`).join('')}</ul>` : '<p class="none">尚無通知</p>'}</section>
@@ -4263,9 +4314,10 @@ const Admin = {
       sc.querySelector('[data-nbk]').addEventListener('click', async () => { const d = await this.newBooking({}); if (!d) return; const cq = d.querySelector('[data-cq]'); cq.value = c.name || c.displayName; cq.dispatchEvent(new Event('input')); });
       const bl = sc.querySelector('[data-blk]'); bl.addEventListener('click', async () => {
         const block = bl.dataset.blk === '1';
-        const ok = await modal({ title: block ? '封鎖客戶' : '解除封鎖', ok: block ? '封鎖' : '解除封鎖', danger: block, html: block ? `<p>封鎖後此客人無法再預約。</p>${AUI.field({ label: '原因', id: 'br', max: 40 })}` : `<p>解除後此客人可重新預約，未出席次數將歸零。</p>`, onOk: s2 => api.call('adminSetCustomerBlock', { lineUserId: uid, blocked: block, reason: block ? s2.querySelector('#br').value : '' }) });
-        if (ok) { toast(block ? '已封鎖' : '已解除封鎖', 'ok'); this.customerDrawer(uid); this.rerender(); }
+        const ok = await modal({ title: block ? '暫停預約' : '恢復預約', ok: block ? '暫停預約' : '恢復預約', danger: block, html: block ? `<p>暫停後這位客人不能在預約網站新增預約（其他服務照常）。要全系列都不能使用，請改用「加入封鎖名單」。</p>${AUI.field({ label: '原因', id: 'br', max: 40 })}` : `<p>恢復後這位客人可重新預約，未出席次數將歸零。</p>`, onOk: s2 => api.call('adminSetCustomerBlock', { lineUserId: uid, blocked: block, reason: block ? s2.querySelector('#br').value : '' }) });
+        if (ok) { toast(block ? '已暫停預約' : '已恢復預約', 'ok'); this.customerDrawer(uid); this.rerender(); }
       });
+      sc.querySelectorAll('[data-bladd]').forEach(b2 => b2.addEventListener('click', async () => { if (await this.blkAddDlg({ lineUserId: uid, name: c.name || c.displayName })) { this.customerDrawer(uid); this.rerender(); } }));
     }, { label: '客戶時間軸' });
   },
 
@@ -5421,7 +5473,7 @@ Object.assign(Admin, {
     const mask = p => String(p || '').replace(/^(\d{4})\d{3}(\d{3})$/, '$1•••$2');
     const left = r => { const due = r.status === 'OFFER' ? r.offerUntil : r.holdUntil; if (!due) return ''; const h = Math.max(0, Math.round((Date.parse(due) - Date.now()) / 36e5)); return h >= 1 ? `剩 ${h} 小時` : '即將逾時'; };
     const payTxt = r => r.status === 'PAID' ? `${U.esc(r.methodLabel)}` : (r.status === 'HOLD' || r.status === 'OFFER') ? (r.atm ? `ATM 待入帳・${left(r)}` : `待付款・${left(r)}`) : r.refund === 'MANUAL' ? '<b class="warn-t">待人工退款</b>' : r.refund === 'REFUNDED' ? '已退款' : r.refund === 'MANUAL_DONE' ? '已人工退款' : '—';
-    const row = r => `<tr class="${['CANCELLED'].includes(r.status) ? 'dis' : ''}"><td class="num">${U.esc(r.regId)}</td><td><b>${U.esc(r.name)}</b>${r.note ? `<small>${U.esc(r.note)}</small>` : ''}</td><td class="num">${U.esc(mask(r.phone))}</td><td>${this.evRegChip(r)}<small>${payTxt(r)}</small></td><td class="num">${r.method === 'free' ? '免費' : U.money(r.amount)}${r.early ? '<small>早鳥</small>' : ''}</td><td class="num">${U.dot(r.createdAt.slice(0, 10)).slice(5)} ${r.createdAt.slice(11, 16)}</td>
+    const row = r => `<tr class="${['CANCELLED'].includes(r.status) ? 'dis' : ''}"><td class="num">${U.esc(r.regId)}</td><td><b>${U.esc(r.name)}</b>${r.brandBlocked ? '<span class="lk r blk">封鎖名單</span>' : ''}${r.note ? `<small>${U.esc(r.note)}</small>` : ''}</td><td class="num">${U.esc(mask(r.phone))}</td><td>${this.evRegChip(r)}<small>${payTxt(r)}</small></td><td class="num">${r.method === 'free' ? '免費' : U.money(r.amount)}${r.early ? '<small>早鳥</small>' : ''}</td><td class="num">${U.dot(r.createdAt.slice(0, 10)).slice(5)} ${r.createdAt.slice(11, 16)}</td>
       <td>${r.status === 'PAID' ? AUI.cbx(r.checkedIn, `data-chk="${r.regId}"`, '報到：' + r.name) : '—'}</td>
       <td class="acts">${r.status === 'PAID' && ev.sessions.filter(s => s.sessionId !== cur.sessionId && !s.cancelled && s.state !== 'ended').length ? `<button class="btn ghost sm" data-move="${r.regId}">轉場次</button>` : ''}${['PAID', 'HOLD', 'OFFER'].includes(r.status) ? `<button class="btn ghost sm" data-rcancel="${r.regId}">取消</button>` : ''}${r.refund === 'MANUAL' ? `<button class="btn soft sm" data-refunded="${r.regId}">已退款</button>` : ''}</td></tr>`;
     const html = this.shell({ title: '課程', mirror: '我的預約・課程', sub: `<a class="lnk" href="#/admin/events/e/${ev.eventId}">${ic('left')}${U.esc(ev.title)}</a>`,
@@ -5742,6 +5794,66 @@ Object.assign(Admin, {
 /* ===================== ADMIN・客人 › 來源分析（v4：設計稿 P3） ===================== */
 Object.assign(Admin, {
   srcState() { const q = AUI.q(); return { range: q.range || '30', from: q.from || '', to: q.to || '' }; },
+  /* ---------- v5.6 封鎖名單（Mia 療癒品牌全系列共用） ---------- */
+  async blkAddDlg(pre) {
+    pre = pre || {}; let mode = pre.lineUserId ? 'pick' : 'pick', picked = pre.lineUserId ? { lineUserId: pre.lineUserId, name: pre.name || '' } : null;
+    const ok = await modal({ title: '加入封鎖名單', ok: '確認封鎖', danger: true, html: `
+      ${pre.lineUserId ? `<dl class="kv"><dt>客人</dt><dd><b>${U.esc(pre.name || '（未填姓名）')}</b> <small class="num muted">${U.esc(pre.lineUserId.slice(0, 5) + '…' + pre.lineUserId.slice(-4))}</small></dd></dl>`
+        : `<div class="seg sm" data-bmode style="margin-bottom:10px"><button type="button" class="on" data-v="pick">找客人</button><button type="button" data-v="uid">貼上 LINE 編號</button></div>
+        <div data-bpick><label class="fld"><span class="lbl">客人</span><input class="inp" data-bq placeholder="輸入姓名、手機或 LINE 名稱"></label><ul class="blk-res" data-bres></ul></div>
+        <div data-buid hidden>${AUI.field({ label: 'LINE 編號', key: 'uid', max: 80, ph: 'U 開頭的一串英數字' })}</div>`}
+      ${AUI.field({ label: '原因（只有你看得到）', key: 'reason', max: 100, ph: '例如：私訊騷擾' })}
+      ${AUI.field({ label: '備註（選填）', key: 'note', max: 200, ph: '例如：已私訊說明' })}
+      <p class="note warn">${ic('warn')}<span>封鎖後他不能在預約網站預約或報名、不能使用 Mia 陪伴與療癒小時光。已經成立的預約不會自動取消。</span></p>`,
+      onOpen: sc => {
+        AUI.bindCounters(sc);
+        sc.querySelectorAll('[data-bmode] [data-v]').forEach(b => b.addEventListener('click', () => { mode = b.dataset.v; sc.querySelectorAll('[data-bmode] [data-v]').forEach(x => x.classList.toggle('on', x === b)); sc.querySelector('[data-bpick]').hidden = mode !== 'pick'; sc.querySelector('[data-buid]').hidden = mode !== 'uid'; }));
+        const q = sc.querySelector('[data-bq]'), res = sc.querySelector('[data-bres]');
+        if (q) q.addEventListener('input', AUI.debounce(async () => {
+          const v = q.value.trim(); picked = null; if (!v) { res.innerHTML = ''; return; }
+          try { const x = await api.call('adminGetCustomers', { q: v, filter: 'all', page: 1, pageSize: 8 }); res.innerHTML = (x.customers || []).map((c, i) => `<li><button type="button" data-bi="${i}"><b>${U.esc(c.name || c.displayName || '（未填姓名）')}</b><small class="num">${U.esc(c.phone || c.displayName || '')}</small>${c.brandBlocked ? '<span class="lk r blk">已在名單</span>' : ''}</button></li>`).join('') || '<li class="none">找不到，可改用「貼上 LINE 編號」</li>';
+            res.querySelectorAll('[data-bi]').forEach(b => b.addEventListener('click', () => { const c = x.customers[+b.dataset.bi]; picked = { lineUserId: c.lineUserId, name: c.name || c.displayName }; res.querySelectorAll('[data-bi]').forEach(y => y.classList.toggle('on', y === b)); })); } catch (e) { errToast(e); }
+        }, 300));
+      },
+      onOk: async sc => {
+        const uid = pre.lineUserId || (mode === 'uid' ? sc.querySelector('[data-k="uid"]').value.trim() : picked && picked.lineUserId);
+        if (!uid) { toast(mode === 'uid' ? '請貼上 LINE 編號' : '請先選一位客人', 'err'); return false; }
+        const reason = sc.querySelector('[data-k="reason"]').value.trim(); if (!reason) { toast('請填寫原因', 'err'); return false; }
+        await api.call('adminBlockAdd', { lineUserId: uid, reason, note: sc.querySelector('[data-k="note"]').value.trim() }); return true;
+      } });
+    if (ok) toast('已加入封鎖名單', 'ok');
+    return !!ok;
+  },
+  async blocklist(root) {
+    const tab = this._blkTab || 'on', q = (this._blkQ || '').toLowerCase();
+    const x = await api.call('adminGetBlocklist');
+    const all = tab === 'on' ? x.items : x.released;
+    const list = all.filter(r => !q || [r.name, r.displayName, r.phone, r.lineUserId, r.reason, r.note].join(' ').toLowerCase().includes(q));
+    const mask = u => u ? u.slice(0, 5) + '…' + u.slice(-4) : '';
+    const who = r => `<b>${r.known ? `<a href="#" data-bcust="${U.esc(r.lineUserId)}">${U.esc(r.name || r.displayName || '（未填姓名）')}</a>` : '（未登入過預約網站）'}</b><small class="num">${U.esc(mask(r.lineUserId))}${r.phone ? '・' + U.esc(r.phone) : ''}</small>`;
+    const src = r => `<span class="chip sm ${r.source === 'game' ? 'info' : 'gray'}">${U.esc(r.sourceLabel)}</span>`;
+    const rows = tab === 'on'
+      ? list.map(r => `<tr><td>${who(r)}</td><td class="num">${U.dot(String(r.blockedAt).slice(0, 10))}</td><td>${src(r)}</td><td>${U.esc(r.reason)}${r.blockedBy ? `<small>由 ${U.esc(r.blockedBy)} 確認</small>` : ''}</td><td><input class="inp sm blk-note" data-bnote="${U.esc(r.blockId)}" maxlength="200" value="${U.esc(r.note || '')}" placeholder="按這裡寫備註" aria-label="備註"></td><td class="acts"><button class="btn ghost sm" data-brel="${U.esc(r.blockId)}">解除</button></td></tr>`).join('')
+      : list.map(r => `<tr><td>${who(r)}</td><td class="num">${U.dot(String(r.blockedAt).slice(0, 10))}</td><td>${src(r)}</td><td>${U.esc(r.reason)}${r.note ? `<small>備註：${U.esc(r.note)}</small>` : ''}</td><td class="num">${U.dot(String(r.releasedAt).slice(0, 10))}<small>${U.esc(r.releasedBy || '')}</small></td><td>${U.esc(r.releaseNote || '—')}</td></tr>`).join('');
+    const html = this.shell({ title: '客人', sub: '封鎖名單：預約網站、Mia 陪伴、療癒小時光共用', actions: `<input class="inp sm qb-q" data-bq2 value="${U.esc(this._blkQ || '')}" placeholder="搜尋名字或 LINE 編號" aria-label="搜尋">`, pri: `<button class="btn pri sm" data-badd>${ic('plus')}<span>手動加入</span></button>` }, `
+      <section class="card flush"><header class="ch"><div class="seg xs"><button type="button" data-btab="on" class="${tab === 'on' ? 'on' : ''}">封鎖中<b>${x.items.length}</b></button><button type="button" data-btab="off" class="${tab === 'off' ? 'on' : ''}">已解除<b>${x.released.length}</b></button></div></header>
+        <div class="tw"><table class="tb blk-tbl"><thead><tr><th>客人</th><th>日期</th><th>來源</th><th>原因</th>${tab === 'on' ? '<th>備註（只有你看得到）</th><th></th>' : '<th>解除日期</th><th>解除說明</th>'}</tr></thead>
+        <tbody>${rows || `<tr><td colspan="6">${AUI.empty(all.length ? '沒有符合的紀錄' : tab === 'on' ? '目前沒有人在封鎖名單' : '還沒有解除的紀錄', tab === 'on' && !all.length ? '療癒小時光確認封鎖、或你手動加入後會出現在這裡' : '')}</td></tr>`}</tbody></table></div></section>
+      <p class="mnote">被封鎖的人：預約網站按預約或報名時看到「這個帳號目前無法線上預約。」、Mia 陪伴看到「這個帳號目前無法使用。」、療癒小時光看到「目前無法參加」，都不顯示原因。已成立的預約、陪伴期與總結報告照常。${x.keySet ? '' : '<br><b class="warn-t">還沒有療癒小時光用的金鑰：請在 Apps Script 執行一次 setup。</b>'}</p>`);
+    this.mount(root, html, r => {
+      r.querySelectorAll('[data-btab]').forEach(b => b.addEventListener('click', () => { this._blkTab = b.dataset.btab; this.rerender(); }));
+      const qi = r.querySelector('[data-bq2]'); if (qi) qi.addEventListener('input', AUI.debounce(() => { this._blkQ = qi.value.trim(); this.rerender().then(() => { const n = document.querySelector('[data-bq2]'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }); }, 300));
+      r.querySelectorAll('[data-badd]').forEach(b => b.addEventListener('click', async () => { if (await this.blkAddDlg()) this.rerender(); }));
+      r.querySelectorAll('[data-bcust]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); this.customerDrawer(a.dataset.bcust); }));
+      r.querySelectorAll('[data-bnote]').forEach(i => { const save = async () => { if (i.value === i.defaultValue) return; try { await api.call('adminBlockNote', { blockId: i.dataset.bnote, note: i.value.trim() }); i.defaultValue = i.value; toast('已儲存備註', 'ok'); } catch (er) { errToast(er); } }; i.addEventListener('change', save); i.addEventListener('keydown', e => { if (e.key === 'Enter') i.blur(); }); });
+      r.querySelectorAll('[data-brel]').forEach(b => b.addEventListener('click', async () => {
+        const it = x.items.find(y => y.blockId === b.dataset.brel);
+        const ok = await modal({ title: '解除封鎖・' + (it.name || it.displayName || mask(it.lineUserId)), ok: '解除', html: `<p>解除後他可以重新使用預約網站、Mia 陪伴與療癒小時光。</p>${AUI.field({ label: '說明（選填，留在「已解除」）', key: 'rn', max: 200, ph: '例如：已道歉，給一次機會' })}`,
+          onOpen: sc => AUI.bindCounters(sc), onOk: sc => api.call('adminBlockRelease', { blockId: it.blockId, note: sc.querySelector('[data-k="rn"]').value.trim() }) });
+        if (ok) { toast('已解除封鎖', 'ok'); this.rerender(); }
+      }));
+    });
+  },
   async sources(root) {
     const s = this.srcState(), T = U.today();
     const from = s.range === 'custom' ? (s.from || U.addDays(T, -30)) : U.addDays(T, -(+s.range || 30)), to = s.range === 'custom' ? (s.to || T) : T;
