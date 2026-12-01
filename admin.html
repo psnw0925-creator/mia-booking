@@ -24,7 +24,7 @@ window.MIA_CONFIG = {
   TIMEZONE: "Asia/Taipei",
   FORCE_DEMO: false,
   TRACKING: true,
-  VERSION: "5.6.0-beta.1"
+  VERSION: "5.6.1-beta.3"
 };
 window.MIA_PART = 'admin';
 window.MIA_SPLIT = true;
@@ -457,6 +457,12 @@ body.admin .lk { display: inline-flex; align-items: center; height: 20px; font-s
 body.admin .lk.y { background: #E1F6E9; color: #24834F; margin: 0; }
 body.admin .lk.n { background: #EEF2F7; color: var(--ink-3); }
 body.admin .lk.r { background: var(--danger-bg); color: var(--danger-ink); }
+body.admin .adm-prog { position: fixed; inset: 0 0 auto 0; z-index: 9999; pointer-events: none; opacity: 0; transition: opacity .15s; }
+body.admin .adm-prog.on { opacity: 1; }
+body.admin .adm-prog i { display: block; height: 3px; background: linear-gradient(90deg, rgba(36,64,107,0), #24406B 40%, #6F87B5 60%, rgba(36,64,107,0)); background-size: 50% 100%; background-repeat: no-repeat; animation: admProg 1.1s linear infinite; }
+body.admin .adm-prog span { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); padding: 4px 12px; border-radius: 999px; background: #24406B; color: #fff; font-size: 12px; font-weight: 700; box-shadow: 0 4px 14px rgba(15,30,60,.2); }
+@keyframes admProg { from { background-position: -50% 0; } to { background-position: 150% 0; } }
+@media (prefers-reduced-motion: reduce) { body.admin .adm-prog i { animation: none; background: #24406B; } }
 body.admin .lk.r.blk { background: #FCE3DC; color: #A0322A; font-weight: 700; }
 body.admin .blk-bar { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 10px; padding: 10px 12px; border-radius: 12px; background: #FDECE8; border: 1px solid #F5CFC2; color: #A0322A; font-size: 13px; line-height: 1.6; }
 body.admin .blk-bar svg { flex: none; margin-top: 3px; } body.admin .blk-bar a { color: inherit; text-decoration: underline; margin-left: 4px; }
@@ -2143,6 +2149,8 @@ const evGcal = (ev, s) => { const f = evFirst(s), z = (d, t) => d.replace(/-/g, 
 /* ===== v3 入口網址（/go/代號）：LINE 圖文選單每格貼固定網址，目的地在後台設定（與 Code.gs ENTRY_* 相同） ===== */
 const ENTRY_PAGES = [['#/', '首頁'], ['#/plans', '方案介紹'], ['#/book', '立即預約'], ['#/my', '我的預約'], ['#/my?tab=events', '我的預約・課程'], ['#/events', '課程與活動'], ['#/news', '最新消息'], ['#/quiz', '尋找你的星球'], ['#/faq', '常見問題'], ['#/flow', '服務流程'], ['#/notice', '預約須知'], ['#/about', '關於 Mia']];
 const ENTRY_CODE_RE = /^[a-z0-9][a-z0-9-]{1,29}$/, ENTRY_PATH_RE = /^#\/[A-Za-z0-9_\-\/?=&.%]*$/;
+/* v5.6.1：圖文選單 6 格的預設目的地（第一次點、還沒記住時先用它，不等後端） */
+const ENTRY_SEED_DEST = { my: () => ({ kind: 'page', to: '#/my' }), news: () => ({ kind: 'page', to: '#/news' }), service: () => ({ kind: 'page', to: '#/plans' }), events: () => ({ kind: 'page', to: '#/events' }), faq: () => ({ kind: 'page', to: '#/faq' }), daily: () => ({ kind: 'url', to: careBase() + '#/' }) };
 const ENTRY_SEED = [['my', '我的預約', 'page', '#/my'], ['daily', '每日一占', 'none', ''], ['news', '最新消息', 'page', '#/news'], ['service', '服務', 'page', '#/plans'], ['events', '課程／活動', 'page', '#/events'], ['faq', '常見問題', 'page', '#/faq']];
 /* 目的地：page＝網站頁面、booking＝預約頁（可指定方案）、url＝外部網址、none＝尚未設定 */
 const entryDest = e => { if (!e || !e.enabled) return null; if (e.destType === 'page' && ENTRY_PATH_RE.test(e.destPage || '')) return { kind: 'page', to: e.destPage }; if (e.destType === 'tarot') return { kind: 'url', to: careBase() + (ENTRY_PATH_RE.test(e.destPage || '') ? e.destPage : '#/') }; if (e.destType === 'booking' && e.special && e.special.on) return { kind: 'page', to: '#/book?entry=' + encodeURIComponent(e.code) }; if (e.destType === 'booking') return { kind: 'page', to: e.planId ? '#/book?plan=' + encodeURIComponent(e.planId) : '#/book' }; if (e.destType === 'url' && /^https:\/\/\S+$/.test(e.destUrl || '')) return { kind: 'url', to: e.destUrl }; return null; };
@@ -3365,6 +3373,17 @@ const AUI = {
 };
 
 /* ---- admin.js ---- */
+/* v5.6.1：後台換頁的載入提示（最上面一條細進度條＋右上角「載入中⋯」） */
+const AdmProg = {
+  el: null, cur: 0, t: 0,
+  start(id) {
+    this.cur = id; clearTimeout(this.t);
+    if (!this.el) { this.el = document.createElement('div'); this.el.className = 'adm-prog'; this.el.setAttribute('role', 'status'); this.el.innerHTML = '<i></i><span>載入中⋯</span>'; document.body.appendChild(this.el); }
+    this.t = setTimeout(() => { if (this.cur === id) this.el.classList.add('on'); }, 250);
+    return id;
+  },
+  done(id) { if (id !== this.cur) return; clearTimeout(this.t); if (this.el) this.el.classList.remove('on'); }
+};
 /* ===================== ADMIN (管理後台) — v2 (Builder K) ===================== */
 /* 5 top-level items (v2.1): 今日・預約・客人・收款・設定 */
 const NAV = [['今日', 'grid', ''], ['預約', 'list', 'bookings'], ['客人', 'people', 'clients'], ['收款', 'coin', 'payments'], ['課程', 'star', 'events'], ['消息', 'bell', 'news'], ['塔羅', 'moon', 'tarot'], ['設定', 'gear', 'settings']].filter(n => !(window.MIA_SPLIT && n[2] === 'tarot'));   /* 拆站後塔羅在陪伴後台 */
@@ -3426,8 +3445,11 @@ const Admin = {
     /* a slower, older route must never paint over a newer one: pages run through a proxy whose mount() is a no-op once stale */
     const rid = this._rid = (this._rid || 0) + 1;
     const px = new Proxy(this, { get: (t, k) => k === 'mount' ? (r, h, b) => (rid === t._rid ? t.mount(r, h, b) : null) : t[k] });
+    /* v5.6.1：換頁要等後端時，0.25 秒後在最上面顯示「載入中」進度條，避免看起來像沒反應 */
+    const pb = AdmProg.start(rid);
     try { await px[fn](root, rest); }
     catch (e) { if (e.code === 'FORBIDDEN') { Session.setUser(Object.assign({}, u, { isAdmin: false })); return App.go('#/admin/login'); } throw e; }
+    finally { AdmProg.done(pb); }
   },
 
   /* v5.2：試算表裡「前台網址／網站 B 網址」是空的時候，用這個網站的設定自動補上（付款、LINE 通知按鈕、圖文選單都要用） */
