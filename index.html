@@ -24,7 +24,7 @@ window.MIA_CONFIG = {
   TIMEZONE: "Asia/Taipei",
   FORCE_DEMO: false,
   TRACKING: true,
-  VERSION: "5.6.1-beta.2"
+  VERSION: "5.6.1-beta.4"
 };
 window.MIA_PART = 'front';
 window.MIA_SPLIT = true;
@@ -1515,6 +1515,8 @@ body.front .nw-pg .back { display: inline-flex; margin-bottom: 12px; }
 
 
 html:has(> body.admin) { background: #F2F7FD; }
+@keyframes admProg { from { background-position: -50% 0; } to { background-position: 150% 0; } }
+
 
 
 
@@ -2591,7 +2593,11 @@ const api = {
     const token = Session.token();
     try {
       if (IS_DEMO) return await MOCK.call(action, data, token);
-      const res = await fetch(CFG.GAS_URL, { method: 'POST', redirect: 'follow', body: JSON.stringify({ action, token, data: data || {} }) });
+      /* v5.6.1：後端 40 秒沒回應就停止等待，顯示「連線逾時」（不會一直卡在載入畫面） */
+      const ac = typeof AbortController !== 'undefined' ? new AbortController() : null, to = ac ? setTimeout(() => ac.abort(), 40000) : 0;
+      let res; try { res = await fetch(CFG.GAS_URL, Object.assign({ method: 'POST', redirect: 'follow', body: JSON.stringify({ action, token, data: data || {} }) }, ac ? { signal: ac.signal } : {})); }
+      catch (fe) { if (fe && fe.name === 'AbortError') throw new ApiError('TIMEOUT', '預約系統回應太久，請稍後重新整理再試'); throw fe; }
+      finally { clearTimeout(to); }
       const j = await res.json();
       if (!j.ok) throw new ApiError(j.error && j.error.code || 'INTERNAL', j.error && j.error.message);
       return j.data;
@@ -2840,6 +2846,8 @@ const App = {
     } catch (e) {
       if (e && (e.code === 'AUTH_REQUIRED' || e.code === 'AUTH_EXPIRED' || e.code === 'AUTH_INVALID')) { this.go(h.indexOf('#/admin') === 0 ? '#/admin/login' : '#/login?r=' + encodeURIComponent(h)); return; }
       console.error(e); errToast(e);
+      /* v5.6.1：第一個畫面還沒出來就出錯時，把載入畫面換成提示與「重新整理」，不要一直停在「正在為你準備⋯」 */
+      if (root && root.querySelector('.boot-ld') && !root.querySelector('.boot-err')) root.innerHTML = `<div class="boot-ld boot-err" role="alert" style="opacity:1;animation:none"><span class="boot-pl" aria-hidden="true" style="animation:none"></span><b>Mia</b><small>${U.esc((e && e.message) || '無法連線到預約系統')}</small><button type="button" class="btn pri sm" onclick="location.reload()" style="margin-top:8px">重新整理</button></div>`;
     }
   },
   refreshSoft() { const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return; if ($('.scrim')) return; this.route(); }
@@ -2870,6 +2878,7 @@ function mountDemoBadge() {
 }
 
 async function boot() {
+  setTimeout(() => { const l = document.querySelector('#app > .boot-ld:not(.boot-err) small'); if (l && !l.dataset.slow) { l.dataset.slow = 1; l.textContent = '連線比較慢，再等一下⋯'; } }, 12000);
   App.resolveMode();
   document.body.className = App.bodyClass(location.hash.indexOf('#/admin') === 0 ? 'admin' : 'front');
   mountDemoBadge();
