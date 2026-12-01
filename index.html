@@ -24,7 +24,7 @@ window.MIA_CONFIG = {
   TIMEZONE: "Asia/Taipei",
   FORCE_DEMO: false,
   TRACKING: true,
-  VERSION: "5.6.1-beta.1"
+  VERSION: "5.6.1-beta.2"
 };
 window.MIA_PART = 'front';
 window.MIA_SPLIT = true;
@@ -3337,7 +3337,7 @@ const Front = {
       <nav class="f-links" aria-label="頁尾連結">${links.map(x => `<a href="${esc(x.href)}">${esc(x.label)}</a>`).join('')}</nav>
       <div class="f-contact">${l.addFriendUrl ? `<a class="chip" href="${esc(l.addFriendUrl)}" target="_blank" rel="noopener"><span class="line-chip">LINE</span>官方 LINE</a>` : ''}${ig ? `<a class="chip" href="${esc(ig)}" target="_blank" rel="noopener">${ic('ig')}Instagram</a>` : ''}</div>
       <p class="f-note">${esc(this.t('footer.note'))}</p>
-      <p class="f-copy"><span class="num">© ${U.today().slice(0, 4)}</span> Mia<a class="f-admin" href="#/admin">管理後台</a></p>
+      <p class="f-copy"><span class="num">© ${U.today().slice(0, 4)}</span> Mia${IS_DEMO || (Session.token('admin') && (Session.user('admin') || {}).isAdmin) ? '<a class="f-admin" href="#/admin">管理後台</a>' : ''}</p>
     </div></footer>`;
   },
   /* opt: {cls, book (booking chrome), bar (html for LINE sticky bar / phone bottom bar), noFooter} */
